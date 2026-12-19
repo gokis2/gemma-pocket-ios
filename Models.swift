@@ -1,0 +1,26 @@
+import Foundation
+
+struct ChatMessage: Identifiable, Codable, Equatable {
+    var id = UUID()
+    let role: String
+    var content: String
+}
+struct Conversation: Identifiable, Codable {
+    var id = UUID()
+    var messages: [ChatMessage] = []
+    var updated = Date()
+    var title: String { String(messages.first(where: { $0.role == "user" })?.content.prefix(55) ?? "New chat") }
+}
+enum ChatError: LocalizedError {
+    case invalidURL, missingToken, badResponse, status(Int), emptyResponse, keychain
+    var errorDescription: String? {
+        switch self {
+        case .invalidURL: return "Enter a valid HTTPS server URL (for example, your private Tailscale HTTPS address)."
+        case .missingToken: return "Add your LM Studio API token in Settings."
+        case .badResponse: return "The server returned an unexpected response."
+        case .status(let code): return "Server returned HTTP \(code). Check the server, model and token."
+        case .emptyResponse: return "The model returned no visible answer."
+        case .keychain: return "Could not save the API token securely."
+        }
+    }
+}

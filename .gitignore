@@ -1,0 +1,11 @@
+*.xcodeproj/
+DerivedData/
+build/
+*.ipa
+*.xcarchive
+*.png.tmp
+lms-*.png
+.env
+*.p12
+*.mobileprovision
+.DS_Store
