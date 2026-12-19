@@ -15,7 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Gateway tests
-        run: cd gateway && python3 -m unittest -v
+        run: |
+          python3 -m venv /tmp/gemma-gateway-tests
+          /tmp/gemma-gateway-tests/bin/pip install 'fastapi>=0.115,<1' 'httpx>=0.28,<1'
+          cd gateway
+          /tmp/gemma-gateway-tests/bin/python -m unittest -v
       - name: Generate Xcode project
         run: |
           set -euo pipefail

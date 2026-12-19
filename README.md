@@ -12,6 +12,12 @@ https://github.com/gokis2/gemma-pocket-ios/releases/latest/download/source.json
 ```
 AltStore PAL is not a general unsigned IPA installer. Source compatibility and physical device installation have not been verified.
 
+## Existing FastAPI host (v0.1.2)
+
+Use the existing Cloudflare HTTPS hostname with /tunel, without changing the tunnel. The host integrates gateway/host_router.py before its static catch-all. If the host has cookie/CSRF middleware, exempt only the two exact method/path pairs from browser-specific checks; the router independently requires a 64-character random gateway key and LM Studio bearer token. Store only the SHA-256 of the gateway key in LOCALAPPDATA/PersonalMCP/gemma-pocket-gateway.sha256; keep the original key private and enter it in the app Settings. Never put credentials in the repository. The host must keep LM Studio on loopback with authentication enabled. The router rejects tools and limits requests to the configured Gemma model. No public MCP endpoint is added.
+
+The separate Access-based setup below is an alternative, not required for the existing host route.
+
 ## Cloudflare Tunnel (v0.1.1)
 
 The app accepts an HTTPS base URL ending in `/tunel` and sends Cloudflare Access service-token headers. Both service-token fields and the LM Studio bearer token are required for this route and stored in Keychain.

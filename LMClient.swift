@@ -5,6 +5,7 @@ struct LMClient {
     let token: String
     var accessClientID: String = ""
     var accessClientSecret: String = ""
+    var gatewayKey: String = ""
     static func endpoint(_ base: String, path: String) throws -> URL {
         guard var c = URLComponents(string: base.trimmingCharacters(in: .whitespacesAndNewlines)),
               c.scheme?.lowercased() == "https", let host = c.host, !host.isEmpty,
@@ -22,7 +23,10 @@ struct LMClient {
         r.timeoutInterval = 180
         r.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
         let requiresAccess = r.url?.path.hasPrefix("/tunel/") == true
-        if requiresAccess {
+        if requiresAccess && !gatewayKey.isEmpty {
+            guard gatewayKey.count == 64, gatewayKey.allSatisfy({ $0.isASCII && $0.isHexDigit }) else { throw ChatError.missingGateway }
+            r.setValue(gatewayKey, forHTTPHeaderField: "X-Gemma-Gateway-Key")
+        } else if requiresAccess {
             guard !accessClientID.isEmpty, !accessClientSecret.isEmpty,
                   !accessClientID.contains(where: { $0.isWhitespace }), !accessClientSecret.contains(where: { $0.isWhitespace }) else { throw ChatError.missingAccess }
             r.setValue(accessClientID, forHTTPHeaderField: "CF-Access-Client-Id")

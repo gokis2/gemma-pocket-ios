@@ -40,6 +40,7 @@ enum TokenStore {
     @Published var token = TokenStore.load()
     @Published var accessClientID = TokenStore.load("cf-client-id")
     @Published var accessClientSecret = TokenStore.load("cf-client-secret")
+    @Published var gatewayKey = TokenStore.load("gateway-key")
     @Published var availableModels: [String] = []
     private var currentID = UUID()
     private var generation: Task<Void, Never>?
@@ -59,12 +60,13 @@ enum TokenStore {
         try TokenStore.save(token)
         try TokenStore.save(accessClientID, account: "cf-client-id")
         try TokenStore.save(accessClientSecret, account: "cf-client-secret")
+        try TokenStore.save(gatewayKey, account: "gateway-key")
         UserDefaults.standard.set(baseURL, forKey: "baseURL")
         UserDefaults.standard.set(model, forKey: "model")
     }
     func fetchModels() async throws {
         try saveSettings()
-        availableModels = try await LMClient(baseURL: baseURL, token: token, accessClientID: accessClientID, accessClientSecret: accessClientSecret).models()
+        availableModels = try await LMClient(baseURL: baseURL, token: token, accessClientID: accessClientID, accessClientSecret: accessClientSecret, gatewayKey: gatewayKey).models()
         if !availableModels.contains(model), let first = availableModels.first { model = first; try saveSettings() }
     }
     private func persist() {
@@ -105,7 +107,7 @@ enum TokenStore {
         messages.append(ChatMessage(role: "user", content: prompt))
         persist()
         let input = Self.context(messages)
-        let client = LMClient(baseURL: baseURL, token: token, accessClientID: accessClientID, accessClientSecret: accessClientSecret)
+        let client = LMClient(baseURL: baseURL, token: token, accessClientID: accessClientID, accessClientSecret: accessClientSecret, gatewayKey: gatewayKey)
         let selectedModel = model
         let id = UUID(); generationID = id
         messages.append(ChatMessage(role: "assistant", content: ""))

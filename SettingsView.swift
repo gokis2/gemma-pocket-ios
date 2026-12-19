@@ -16,10 +16,14 @@ struct SettingsView: View {
                     Text("Use a protected Cloudflare Tunnel path or private HTTPS network. Never expose LM Studio directly.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                Section("Cloudflare Access") {
+                Section("Gateway key") {
+                    SecureField("64-character gateway key", text: $vm.gatewayKey).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Text("Use the key generated on your PC for the existing host /tunel route.").font(.footnote).foregroundStyle(.secondary)
+                }
+                Section("Cloudflare Access (alternative)") {
                     TextField("Service token client ID", text: $vm.accessClientID).textInputAutocapitalization(.never).autocorrectionDisabled()
                     SecureField("Service token client secret", text: $vm.accessClientSecret).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Text("Both fields are required for /tunel. Leave empty for a private HTTPS server without Access.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Only needed for an Access-protected tunnel when no gateway key is configured.").font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Model") {
                     TextField("Model identifier", text: $vm.model).textInputAutocapitalization(.never).autocorrectionDisabled()

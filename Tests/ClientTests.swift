@@ -20,6 +20,14 @@ final class ClientTests: XCTestCase {
         XCTAssertThrowsError(try LMClient(baseURL: "https://example.test/tunel", token: "test").request("models"))
         XCTAssertThrowsError(try LMClient.endpoint("https://example.test/tunel/../v1", path: "models"))
     }
+    func testGatewayKey() throws {
+        let key = String(repeating: "a", count: 64)
+        let client = LMClient(baseURL: "https://example.test/tunel", token: "test", gatewayKey: key)
+        let request = try client.request("models")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "X-Gemma-Gateway-Key"), key)
+        XCTAssertNil(request.value(forHTTPHeaderField: "CF-Access-Client-Secret"))
+        XCTAssertThrowsError(try LMClient(baseURL: "https://example.test/tunel", token: "test", gatewayKey: "bad").request("models"))
+    }
     func testSSE() throws {
         XCTAssertEqual(try LMClient.content(from: #"data: {"choices":[{"delta":{"content":"hello"}}]}"#), "hello")
         XCTAssertNil(try LMClient.content(from: "data: [DONE]"))
