@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Gateway tests
+        run: cd gateway && python3 -m unittest -v
       - name: Generate Xcode project
         run: |
           set -euo pipefail

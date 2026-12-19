@@ -9,12 +9,17 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("Private server") {
-                    TextField("https://your-pc.tailnet.ts.net", text: $vm.baseURL)
+                    TextField("https://your-server.example/tunel", text: $vm.baseURL)
                         .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     SecureField("LM Studio API token", text: $vm.token)
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Text("Use HTTPS through your private Tailscale network. Never expose LM Studio directly to the internet.")
+                    Text("Use a protected Cloudflare Tunnel path or private HTTPS network. Never expose LM Studio directly.")
                         .font(.footnote).foregroundStyle(.secondary)
+                }
+                Section("Cloudflare Access") {
+                    TextField("Service token client ID", text: $vm.accessClientID).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField("Service token client secret", text: $vm.accessClientSecret).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Text("Both fields are required for /tunel. Leave empty for a private HTTPS server without Access.").font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Model") {
                     TextField("Model identifier", text: $vm.model).textInputAutocapitalization(.never).autocorrectionDisabled()

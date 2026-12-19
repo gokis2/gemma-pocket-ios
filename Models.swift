@@ -12,10 +12,11 @@ struct Conversation: Identifiable, Codable {
     var title: String { String(messages.first(where: { $0.role == "user" })?.content.prefix(55) ?? "New chat") }
 }
 enum ChatError: LocalizedError {
-    case invalidURL, missingToken, badResponse, status(Int), emptyResponse, keychain
+    case invalidURL, missingToken, missingAccess, badResponse, status(Int), emptyResponse, keychain
     var errorDescription: String? {
         switch self {
-        case .invalidURL: return "Enter a valid HTTPS server URL (for example, your private Tailscale HTTPS address)."
+        case .invalidURL: return "Enter a valid HTTPS server URL, optionally ending in /tunel."
+        case .missingAccess: return "Enter both Cloudflare Access service token fields in Settings."
         case .missingToken: return "Add your LM Studio API token in Settings."
         case .badResponse: return "The server returned an unexpected response."
         case .status(let code): return "Server returned HTTP \(code). Check the server, model and token."

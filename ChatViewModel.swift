@@ -3,16 +3,17 @@ import SwiftUI
 import Security
 
 enum TokenStore {
-    private static let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "GemmaPocket", kSecAttrAccount as String: "lmstudio-token"]
-    static func load() -> String {
-        var q = query
+    private static func query(_ account: String) -> [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "GemmaPocket", kSecAttrAccount as String: account] }
+    static func load(_ account: String = "lmstudio-token") -> String {
+        var q = query(account)
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
         guard SecItemCopyMatching(q as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return "" }
         return String(data: data, encoding: .utf8) ?? ""
     }
-    static func save(_ token: String) throws {
+    static func save(_ token: String, account: String = "lmstudio-token") throws {
+        let query = Self.query(account)
         if token.isEmpty {
             let status = SecItemDelete(query as CFDictionary)
             guard status == errSecSuccess || status == errSecItemNotFound else { throw ChatError.keychain }
@@ -37,6 +38,8 @@ enum TokenStore {
     @Published var baseURL = UserDefaults.standard.string(forKey: "baseURL") ?? ""
     @Published var model = UserDefaults.standard.string(forKey: "model") ?? "gemma-4-12b-it-qat"
     @Published var token = TokenStore.load()
+    @Published var accessClientID = TokenStore.load("cf-client-id")
+    @Published var accessClientSecret = TokenStore.load("cf-client-secret")
     @Published var availableModels: [String] = []
     private var currentID = UUID()
     private var generation: Task<Void, Never>?
@@ -54,12 +57,14 @@ enum TokenStore {
     func saveSettings() throws {
         _ = try LMClient.endpoint(baseURL, path: "models")
         try TokenStore.save(token)
+        try TokenStore.save(accessClientID, account: "cf-client-id")
+        try TokenStore.save(accessClientSecret, account: "cf-client-secret")
         UserDefaults.standard.set(baseURL, forKey: "baseURL")
         UserDefaults.standard.set(model, forKey: "model")
     }
     func fetchModels() async throws {
         try saveSettings()
-        availableModels = try await LMClient(baseURL: baseURL, token: token).models()
+        availableModels = try await LMClient(baseURL: baseURL, token: token, accessClientID: accessClientID, accessClientSecret: accessClientSecret).models()
         if !availableModels.contains(model), let first = availableModels.first { model = first; try saveSettings() }
     }
     private func persist() {
@@ -100,7 +105,7 @@ enum TokenStore {
         messages.append(ChatMessage(role: "user", content: prompt))
         persist()
         let input = Self.context(messages)
-        let client = LMClient(baseURL: baseURL, token: token)
+        let client = LMClient(baseURL: baseURL, token: token, accessClientID: accessClientID, accessClientSecret: accessClientSecret)
         let selectedModel = model
         let id = UUID(); generationID = id
         messages.append(ChatMessage(role: "assistant", content: ""))

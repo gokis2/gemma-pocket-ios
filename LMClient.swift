@@ -3,22 +3,31 @@ import Foundation
 struct LMClient {
     let baseURL: String
     let token: String
+    var accessClientID: String = ""
+    var accessClientSecret: String = ""
     static func endpoint(_ base: String, path: String) throws -> URL {
         guard var c = URLComponents(string: base.trimmingCharacters(in: .whitespacesAndNewlines)),
               c.scheme?.lowercased() == "https", let host = c.host, !host.isEmpty,
               c.user == nil, c.password == nil, c.query == nil, c.fragment == nil,
-              c.path.isEmpty || c.path == "/" || c.path == "/v1" || c.path == "/v1/" else {
+              ["", "/", "/v1", "/v1/", "/tunel", "/tunel/", "/tunel/v1", "/tunel/v1/"].contains(c.percentEncodedPath) else {
             throw ChatError.invalidURL
         }
-        c.path = "/v1/" + path
+        c.path = (c.path.hasPrefix("/tunel") ? "/tunel/v1/" : "/v1/") + path
         guard let url = c.url else { throw ChatError.invalidURL }
         return url
     }
-    private func request(_ path: String) throws -> URLRequest {
+    func request(_ path: String) throws -> URLRequest {
         guard !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ChatError.missingToken }
         var r = URLRequest(url: try Self.endpoint(baseURL, path: path))
         r.timeoutInterval = 180
         r.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+        let requiresAccess = r.url?.path.hasPrefix("/tunel/") == true
+        if requiresAccess {
+            guard !accessClientID.isEmpty, !accessClientSecret.isEmpty,
+                  !accessClientID.contains(where: { $0.isWhitespace }), !accessClientSecret.contains(where: { $0.isWhitespace }) else { throw ChatError.missingAccess }
+            r.setValue(accessClientID, forHTTPHeaderField: "CF-Access-Client-Id")
+            r.setValue(accessClientSecret, forHTTPHeaderField: "CF-Access-Client-Secret")
+        }
         return r
     }
     private struct ModelList: Decodable {
